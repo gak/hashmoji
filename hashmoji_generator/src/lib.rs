@@ -137,11 +137,10 @@ pub fn write_features(path: &PathBuf, collection: Collection) {
 
     let mut output = Vec::with_capacity(100);
     output.push(features_section.to_string());
-    output.push(r#"# Modifiers are skipped by default because it has a lot of similar looking emojis (depending on the font of course)."#.to_string());
+    output.push(r#"# Modifiers are filtered out by default because they add many similar looking emojis (depending on the font of course)."#.to_string());
     output.push(r#"default = ["std", "all-modifiers"]"#.to_string());
     output.push(r#"std = ["alloc"]"#.to_string());
     output.push(r#"alloc = []"#.to_string());
-    output.push(r#"derive = ["dep:hashmoji_derive"]"#.to_string());
     output.push(r#"# Additive will only include emojis that have a feature enabled, as opposed to using removing them."#.to_string());
     output.push(r#"additive = []"#.to_string());
     output.push(r#"all-modifiers = ["skin-tones", "genders", "hair-styles"]"#.to_string());
