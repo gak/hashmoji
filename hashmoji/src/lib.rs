@@ -10,7 +10,7 @@
 //! # Capabilities
 //!
 //! - Generates emoji from a value:
-//!   - [`hashmoji::single()`](https://docs.rs/hashmoji/latest/hashmoji/fn.one.html)
+//!   - [`hashmoji::one()`](https://docs.rs/hashmoji/latest/hashmoji/fn.one.html)
 //!   - [`hashmoji::fixed()`](https://docs.rs/hashmoji/latest/hashmoji/fn.fixed.html)
 //!   - [`hashmoji::variable()`](https://docs.rs/hashmoji/latest/hashmoji/fn.variable.html)
 //! * Supports multiple versions of Unicode up to 16.0.
@@ -86,7 +86,21 @@
 //!
 //! You can choose the maximum Unicode version to be used. By default this is not set, so all versions are used. Versions are two digits for major, two for minor, e.g. `v1501` = `15.1`.
 //!
-//! Supported versions are `v1510`, `v1500`, `v1400`, `v1301`, `v1300`, `v1201`, `v1200`, `v1100`, `v0500`, `v0400`, `v0300`, `v0200`, `v0100`, `v0007`, `v0006`, `v0600`.
+//! Supported versions are `v1600`, `v1501`, `v1500`, `v1400`, `v1301`, `v1300`, `v1201`, `v1200`, `v1100`, `v0500`, `v0400`, `v0300`, `v0200`, `v0100`, `v0007`, `v0006`.
+//!
+//! # Stability
+//!
+//! The emoji for a value depends on three things:
+//!
+//! - The emoji set: the enabled features and the Unicode data in the hashmoji version you use. A
+//!   hashmoji release that changes the default emoji set is a breaking (minor before 1.0) release.
+//! - The value's `Hash` implementation. Standard library types do not promise the same hash
+//!   across Rust versions, and integers hash differently on big-endian and little-endian
+//!   targets.
+//! - The hash algorithm (XxHash64 with seed 0).
+//!
+//! Do not store the emoji as an identifier. Store the value and generate the emoji when you
+//! show it.
 //!
 //! # License
 //!
@@ -125,14 +139,22 @@ pub fn one(hashable: impl Hash) -> &'static str {
     EMOJIS[(hash % EMOJIS.len() as u64) as usize]
 }
 
-/// Choose a string size between the given range and generate a unique string of emojis.
+/// Choose a string size within the given range and generate a unique string of emojis.
+///
+/// The range excludes its end, so `3..7` gives 3 to 6 emojis. An empty range, such as `5..5`,
+/// gives `range.start` emojis.
 #[cfg(feature = "alloc")]
 pub fn variable(hashable: impl Hash, range: core::ops::Range<usize>) -> alloc::string::String {
     let mut hasher = crate::hasher();
     hashable.hash(&mut hasher);
     let hash = hasher.finish();
 
-    let count = (hash % (range.end - range.start) as u64) as usize + range.start;
+    let span = range.end.saturating_sub(range.start);
+    let count = if span == 0 {
+        range.start
+    } else {
+        (hash % span as u64) as usize + range.start
+    };
 
     fixed(hashable, count)
 }
@@ -182,8 +204,16 @@ mod tests {
         for a in 0..1000 {
             let s = variable(a, 1..10);
             assert!(len(&s) >= 1, "{}", s);
-            assert!(len(&s) <= 10, "{}", s);
+            assert!(len(&s) < 10, "{}", s);
         }
+    }
+
+    #[cfg(feature = "alloc")]
+    #[test]
+    fn test_variable_empty_range() {
+        assert_eq!(len(&variable(1, 5..5)), 5);
+        assert_eq!(len(&variable(1, 5..2)), 5);
+        assert_eq!(variable(1, 0..0), "");
     }
 
     #[cfg(feature = "alloc")]
