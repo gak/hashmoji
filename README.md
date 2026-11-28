@@ -15,7 +15,7 @@ types implement, and of course you can implement it for your own types using `#[
   - [`hashmoji::one()`](https://docs.rs/hashmoji/latest/hashmoji/fn.one.html)
   - [`hashmoji::fixed()`](https://docs.rs/hashmoji/latest/hashmoji/fn.fixed.html)
   - [`hashmoji::variable()`](https://docs.rs/hashmoji/latest/hashmoji/fn.variable.html)
-* Supports multiple versions of Unicode up to 16.0.
+* Supports multiple versions of Unicode up to 17.0.
 * Supports `no_std` and optionally with `alloc`.
 * Choose the set of emojis to be selected from via groups, subgroups, modifiers, version, etc.
 * Generates configurable emoji sets during build so there's minimal runtime overhead.
@@ -27,15 +27,15 @@ let uuid = "30d8c256-0ffa-4e1b-8e1e-437bb0a0b45b";
 
 // Generate a single emoji:
 let emoji = hashmoji::one(uuid);
-assert_eq!(emoji, "🍃");
+assert_eq!(emoji, "🧮");
 
 // You can also generate a fixed length string:
 let emoji = hashmoji::fixed(uuid, 10);
-assert_eq!(emoji, "🍃♓📬🫠⏹\u{fe0f}🇦🇴🧹💀📦🇲🇾");
+assert_eq!(emoji, "🧮🏖\u{fe0f}🤼🥛🎰🏌\u{fe0f}🏠🏨©\u{fe0f}🤫");
 
 // A variable length string, depending on the hash:
 let emoji = hashmoji::variable(uuid, 3..7);
-assert_eq!(emoji, "🍃♓📬🫠");
+assert_eq!(emoji, "🧮🏖\u{fe0f}🤼🥛");
 ```
 
 ## Features
@@ -86,9 +86,9 @@ And some of the subgroups. See [Cargo.toml](Cargo.toml) for the full list:
 
 ### Versions
 
-You can choose the maximum Unicode version to be used. By default this is not set, so all versions are used. Versions are two digits for major, two for minor, e.g. `v1501` = `15.1`.
+You can choose the maximum Unicode version to be used. By default this is not set, so all versions are used. Versions are two digits for major, two for minor, e.g. `v1501` = `15.1`. If more than one version feature is enabled (for example by two crates in the same build), the lowest one is used.
 
-Supported versions are `v1600`, `v1501`, `v1500`, `v1400`, `v1301`, `v1300`, `v1201`, `v1200`, `v1100`, `v0500`, `v0400`, `v0300`, `v0200`, `v0100`, `v0007`, `v0006`.
+Supported versions are `v1700`, `v1600`, `v1501`, `v1500`, `v1400`, `v1301`, `v1300`, `v1201`, `v1200`, `v1100`, `v0500`, `v0400`, `v0300`, `v0200`, `v0100`, `v0007`, `v0006`.
 
 ## Stability
 

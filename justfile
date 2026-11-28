@@ -16,6 +16,9 @@ test:
 
     RUSTFLAGS="-D warnings" cargo run --example iter --no-default-features --features std,v0006 | grep 🚀 | grep -v 🏳️
     RUSTFLAGS="-D warnings" cargo run --example iter --no-default-features --features std,v1200 | grep 🥱 | grep -v 🧑‍🦰
+    RUSTFLAGS="-D warnings" cargo run --example iter --no-default-features --features std,v1200,v1500 | grep 🥱 | grep -v 🧑‍🦰
+    RUSTFLAGS="-D warnings" cargo run --example iter --no-default-features --features std | grep 🫪
+    RUSTFLAGS="-D warnings" cargo run --example iter --no-default-features --features std,v1600 | grep -v 🫪
 
     RUSTFLAGS="-D warnings" cargo run --example iter --no-default-features --features std,skin-tones | grep 🖖 | grep -v 🖖🏻
     RUSTFLAGS="-D warnings" cargo run --example iter --no-default-features --features std,additive,person,skin-tones | grep 👶🏽

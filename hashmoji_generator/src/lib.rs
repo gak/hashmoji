@@ -206,20 +206,14 @@ pub fn filter<'a>(collection: &'a Collection<'a>) -> impl Iterator<Item = &'a st
     let genders = has_env_feature("genders");
     let hair_styles = has_env_feature("hair-styles");
 
-    let versions: Vec<u16> = env::vars()
+    // Cargo unifies features, so two crates in one build can each enable a different version.
+    // Use the lowest one, so every crate only gets emojis it asked to support.
+    let max_version: Option<u16> = env::vars()
         .filter_map(|(k, _)| {
-            if !k.starts_with("CARGO_FEATURE_V") {
-                return None;
-            }
-
-            let version = k.replace("CARGO_FEATURE_V", "");
-            let version = version.parse::<u16>().unwrap();
-            Some(version)
+            k.strip_prefix("CARGO_FEATURE_V")
+                .and_then(|version| version.parse::<u16>().ok())
         })
-        .collect();
-    if versions.len() > 1 {
-        panic!("Only one version feature can be enabled at a time.");
-    }
+        .min();
 
     collection
         .emojis
@@ -234,8 +228,8 @@ pub fn filter<'a>(collection: &'a Collection<'a>) -> impl Iterator<Item = &'a st
             }
         })
         .filter(move |emoji| {
-            if let Some(version) = versions.first() {
-                emoji.version <= *version
+            if let Some(version) = max_version {
+                emoji.version <= version
             } else {
                 true
             }

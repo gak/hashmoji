@@ -1,6 +1,6 @@
 [package]
 name = "hashmoji_generator"
-version = "0.1.3"
+version = "0.2.0"
 edition = "2021"
 authors = ["gak <gak@gak0.com>"]
 description = "Code generation tool for hashmoji"
