@@ -1,0 +1,32 @@
+name: Tag release
+
+# When the hashmoji version in Cargo.toml changes on main, tag that commit
+# as v<version>. Does nothing if the tag already exists.
+
+on:
+  push:
+    branches: [main]
+    paths: [hashmoji/Cargo.toml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create tag if missing
+        run: |
+          version=$(grep -m1 '^version' hashmoji/Cargo.toml | cut -d'"' -f2)
+          tag="v$version"
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null; then
+            echo "$tag already exists"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$tag" -m "hashmoji $tag"
+          git push origin "$tag"
+          echo "Created $tag"

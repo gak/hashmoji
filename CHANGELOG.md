@@ -41,6 +41,9 @@ This release changes the emoji set, so most values now give a different emoji th
 
 ## [0.1.1] - 2025-01-15
 
+This release changed the emoji set, so most values give a different emoji than in 0.1.0.
+It should have been a minor release.
+
 ### Added
 
 - Support for Unicode 16.0 emoji.
